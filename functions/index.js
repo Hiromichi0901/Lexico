@@ -14,7 +14,11 @@ exports.scrapeUrl = onCall(async (request) => {
   }
 
   try {
-    const result = await Mercury.parse(url);
+    // Mercury's default follows a guessed "next page" link. On Wikipedia that
+    // guess is a related article. The follow-up request fails, and Mercury
+    // throws "$.html is not a function" instead of returning the page it
+    // already parsed. One pasted URL is one article.
+    const result = await Mercury.parse(url, { fetchAllPages: false });
     return {
       title: result.title,
       content: result.content,
